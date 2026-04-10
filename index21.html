@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For My Dearest</title>
+    <style>
+        /* 核心样式：确保全屏沉浸 */
+        :root {
+            --bg-dark: #000000;
+            --text-main: rgba(255, 255, 255, 0.95);
+            --accent-rose: #ff758c;
+            --accent-gold: #d4af37;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body,
+        html {
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            overflow: hidden;
+            /* 禁止滚动，确保沉浸感 */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 3D 粒子星空背景 */
+        #canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* 文字容器：全屏排版 */
+        #text-container {
+            position: relative;
+            z-index: 10;
+            width: 90%;
+            /* 手机端宽度 */
+            max-width: 650px;
+            /* 电脑端最大宽度 */
+            height: 80vh;
+            /* 居中 */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            /* 垂直居中 */
+            text-align: justify;
+            /* 两端对齐，更美观 */
+            padding: 20px;
+        }
+
+        /* 高端感标题 */
+        h1.main-title {
+            font-size: 2.8rem;
+            font-weight: 100;
+            letter-spacing: 8px;
+            text-align: center;
+            margin-bottom: 40px;
+            background: linear-gradient(to right, #fff, var(--accent-rose), var(--accent-gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: titleGlow 4s ease-in-out infinite alternate;
+        }
+
+        @keyframes titleGlow {
+            from {
+                text-shadow: 0 0 10px rgba(255, 117, 140, 0.5);
+            }
+
+            to {
+                text-shadow: 0 0 25px rgba(212, 175, 55, 0.8);
+            }
+        }
+
+        /* 400字情书正文：核心打字机特效 */
+        #typer-content {
+            font-size: 1.1rem;
+            line-height: 2.2;
+            /* 加大行高，拒绝拥挤 */
+            letter-spacing: 1.5px;
+            color: var(--text-main);
+            position: relative;
+        }
+
+        /* “正在输入”的流光光标 */
+        #typer-content::after {
+            content: '|';
+            color: var(--accent-rose);
+            animation: blink 0.8s infinite;
+            margin-left: 2px;
+        }
+
+        @keyframes blink {
+            50% {
+                opacity: 0;
+            }
+        }
+
+        /* 每一个新显现的字的淡入柔光效果 */
+        .char {
+            opacity: 0;
+            animation: charFadeIn 0.8s forwards;
+            filter: blur(2px);
+            /* 初始微模糊，增加柔和感 */
+        }
+
+        @keyframes charFadeIn {
+            0% {
+                opacity: 0;
+                filter: blur(5px);
+                transform: translateY(5px);
+            }
+
+            100% {
+                opacity: 1;
+                filter: blur(0px);
+                transform: translateY(0px);
+            }
+        }
+
+        /* 移动端特殊适配 */
+        @media (max-width: 600px) {
+            h1.main-title {
+                font-size: 2rem;
+                letter-spacing: 4px;
+            }
+
+            #typer-content {
+                font-size: 1rem;
+                line-height: 2;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="canvas"></canvas>
+
+    <div id="text-container">
+        <h1 class="main-title">TO MY LOVE</h1>
+        <div id="typer-content"></div>
+    </div>
+
+    <script>
+        // --- 1. 璀璨星空背景渲染 (Canvas) ---
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 1.5; // 粒子大小
+                this.speedY = Math.random() * 0.3 + 0.1; // 向上飘移
+                this.speedX = (Math.random() - 0.5) * 0.1;
+                this.opacity = Math.random() * 0.8 + 0.2;
+            }
+            update() {
+                this.y -= this.speedY;
+                this.x += this.speedX;
+                if (this.y < 0) this.y = canvas.height;
+            }
+            draw() {
+                ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 150; i++) particles.push(new Particle());
+
+        function animateBg() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animateBg);
+        }
+        animateBg();
+
+        // --- 2. 核心：电影级流光打字机特效 ---
+
+        // --- [修改这里：你的400字长情书] ---
+        const myLetter = "亲爱的戴然：\n\n在这个万籁俱寂的时刻，我想把这一年积攒的所有心动，都揉碎在星光里送给你。今天是你的19岁生日，也是我生命中最重要的纪念日。\n\n作为你的男朋友，能陪你一起看这世界的喧嚣与宁静，是我最大的幸运。我们一起走过的路、吃过的晚餐、深夜里的长谈，每一个细节都在我的代码世界里留下了不可磨灭的印记。你不仅是我最深爱的人，也是我所有逻辑的起点。\n\n我曾想过用最华丽的辞藻，后来发现，最动人的文字其实就是你在我身边的呼吸声。未来的日子里，无论世界如何变迁，我都会像这网页里的星光一样，恒久地守护在你身后。愿你的笑容永远清澈，愿你的梦想触手可及。\n\n我会努力成为更好的自己，去匹配这个世界上最美好的你。生日快乐，我的女孩，我会陪你度过接下来的每一个春夏秋冬。\n\n爱你的，华翔";
+
+        const container = document.getElementById('typer-content');
+        let index = 0;
+
+        function typeWriter() {
+            if (index < myLetter.length) {
+                const char = myLetter.charAt(index);
+                const span = document.createElement('span');
+
+                // 处理换行
+                if (char === '\n') {
+                    container.appendChild(document.createElement('br'));
+                } else {
+                    span.className = 'char';
+                    span.textContent = char;
+                    container.appendChild(span);
+                }
+
+                index++;
+
+                // --- 智能打字速度调节 ---
+                // 遇到逗号、句号稍微停顿，更像真人在写
+                let delay = 80; // 默认速度
+                if (char === '，' || char === '。' || char === '！' || char === '？') delay = 400;
+                if (char === '\n') delay = 800;
+
+                setTimeout(typeWriter, delay);
+            }
+        }
+
+        // 延迟1秒启动，给背景和标题一点时间浮现
+        setTimeout(typeWriter, 1500);
+
+    </script>
+</body>
+
+</html>
